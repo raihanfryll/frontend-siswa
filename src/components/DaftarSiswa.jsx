@@ -15,6 +15,7 @@ const DaftarSiswa = () => {
   const { data, error, mutate } = useSWR(API, fetcher);
   const [form, setForm] = useState(formKosong);
   const [modeEdit, setModeEdit] = useState(false);
+  const [kodeAwal, setKodeAwal] = useState("");
   const [pesan, setPesan] = useState("");
 
   const ubahInput = (e) => {
@@ -24,6 +25,7 @@ const DaftarSiswa = () => {
   const batal = () => {
     setForm(formKosong);
     setModeEdit(false);
+    setKodeAwal("");
   };
 
   // TAMBAH atau SIMPAN PERUBAHAN
@@ -31,7 +33,7 @@ const DaftarSiswa = () => {
     e.preventDefault();
     try {
       if (modeEdit) {
-        await axios.put(`${API}/${form.kode}`, form);
+        await axios.put(`${API}/${encodeURIComponent(kodeAwal)}`, form);
         setPesan("Data berhasil diubah");
       } else {
         await axios.post(API, form);
@@ -53,6 +55,7 @@ const DaftarSiswa = () => {
       tgl: s.tgl && !s.tgl.startsWith("0000") ? s.tgl : "",
       jurusan: s.jurusan,
     });
+    setKodeAwal(s.kode);
     setModeEdit(true);
     setPesan("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -105,7 +108,6 @@ const DaftarSiswa = () => {
               name="kode"
               value={form.kode}
               onChange={ubahInput}
-              disabled={modeEdit}
               required
               className={inputClass}
               placeholder="Contoh: S001"
